@@ -20,7 +20,7 @@ def signup():
 
 
     # 4. establish connection to database
-    connection = pymysql.connect(host=" mysql-kevinassignment.alwaysdata.net" , password="" , user="kevinassignment", database="kevinmodcom23_culture")
+    connection = pymysql.connect(host="mysql-kevinassignment.alwaysdata.net" , password="Kevo1068!" , user="kevinassignment", database="kevinmodcom23_culture")
 
     # 5. define your cursor 
     cursor = connection.cursor()
@@ -49,7 +49,7 @@ def signin():
     email = request.form["email"]
     password = request.form["password"]
     # 4. establish connection to database
-    connection = pymysql.connect(user="kevinassignment", host=" mysql-kevinassignment.alwaysdata.net", password="", database="kevinmodcom23_culture")
+    connection = pymysql.connect(user="kevinassignment", host="mysql-kevinassignment.alwaysdata.net", password="Kevo1068!", database="kevinmodcom23_culture")
     # 5. define your cursor 
     cursor= connection.cursor(pymysql.cursors.DictCursor)
     # 6. sql to select 
@@ -79,7 +79,7 @@ def addproduct() :
     product_cost = request.form["product_cost"]
     product_photo = request.files["product_photo"]
     # 4. Connection to database
-    connection = pymysql.connect(host=" mysql-kevinassignment.alwaysdata.net", user="kevinassignment", password="", database="kevinmodcom23_culture")
+    connection = pymysql.connect(host="mysql-kevinassignment.alwaysdata.net", user="kevinassignment", password="Kevo1068!", database="kevinmodcom23_culture")
     # 5. Define your Cursor 
     cursor = connection.cursor()
     # 6. Define sql to insert products 
@@ -102,7 +102,7 @@ def addproduct() :
 # 2. define function to get products
 def getproducts():
     # 3. connection to database
-    connection=pymysql.connect(user="kevinassignment", host=" mysql-kevinassignment.alwaysdata.net", password="", database="kevinmodcom23_culture")
+    connection=pymysql.connect(user="kevinassignment", host="mysql-kevinassignment.alwaysdata.net", password="Kevo1068!", database="kevinmodcom23_culture")
     # 4.define your Connection
     cursor=connection.cursor(pymysql.cursors.DictCursor)
     # 5. define sql to select products
@@ -118,4 +118,3 @@ def getproducts():
 
 # run the application 
 app.run(debug=True)
-
