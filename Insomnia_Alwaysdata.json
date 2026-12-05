@@ -1,0 +1,131 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-04T09:50:00.000Z",
+  "__export_source": "insomnia.desktop.app:v2023.5.8",
+  "resources": [
+    {
+      "_id": "wrk_alwaysdata",
+      "_type": "workspace",
+      "name": "alwaysdata",
+      "description": "Fruit World API collection for Insomnia (Local & Alwaysdata)",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_alwaysdata",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "https://kevinassignment.alwaysdata.net"
+      }
+    },
+    {
+      "_id": "env_local",
+      "_type": "environment",
+      "parentId": "env_base",
+      "name": "Local (127.0.0.1:5000)",
+      "data": {
+        "base_url": "http://127.0.0.1:5000"
+      }
+    },
+    {
+      "_id": "env_alwaysdata",
+      "_type": "environment",
+      "parentId": "env_base",
+      "name": "Alwaysdata (kevinassignment.alwaysdata.net)",
+      "data": {
+        "base_url": "https://kevinassignment.alwaysdata.net"
+      }
+    },
+    {
+      "_id": "req_getproducts",
+      "_type": "request",
+      "parentId": "wrk_alwaysdata",
+      "name": "1. getproducts (GET)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/getproducts",
+      "headers": []
+    },
+    {
+      "_id": "req_addproduct",
+      "_type": "request",
+      "parentId": "wrk_alwaysdata",
+      "name": "2. addproduct (POST)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/addproduct",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          { "name": "product_name", "value": "Fresh Passion Fruit" },
+          { "name": "product_description", "value": "Sweet juicy highland passion fruits." },
+          { "name": "product_category", "value": "Tropical Fruits" },
+          { "name": "product_cost", "value": "180" },
+          { "name": "product_photo", "type": "file", "fileName": "" }
+        ]
+      },
+      "headers": []
+    },
+    {
+      "_id": "req_deleteproduct",
+      "_type": "request",
+      "parentId": "wrk_alwaysdata",
+      "name": "3. deleteproduct (DELETE)",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/deleteproduct/9",
+      "headers": []
+    },
+    {
+      "_id": "req_signup",
+      "_type": "request",
+      "parentId": "wrk_alwaysdata",
+      "name": "4. signup (POST)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/signup",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          { "name": "username", "value": "Kevin" },
+          { "name": "password", "value": "password123" },
+          { "name": "email", "value": "kevin@example.com" },
+          { "name": "phone", "value": "0712345678" },
+          { "name": "role", "value": "user" }
+        ]
+      },
+      "headers": []
+    },
+    {
+      "_id": "req_signin",
+      "_type": "request",
+      "parentId": "wrk_alwaysdata",
+      "name": "5. signin (POST)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/signin",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          { "name": "email", "value": "kevin@example.com" },
+          { "name": "password", "value": "password123" }
+        ]
+      },
+      "headers": []
+    },
+    {
+      "_id": "req_mpesa",
+      "_type": "request",
+      "parentId": "wrk_alwaysdata",
+      "name": "6. mpesa_payment (POST)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/mpesa_payment",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          { "name": "phone", "value": "0712345678" },
+          { "name": "amount", "value": "150" }
+        ]
+      },
+      "headers": []
+    }
+  ]
+}
+

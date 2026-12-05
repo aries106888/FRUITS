@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Carousel from "./Carousel";
-import { fetchProducts, getImageUrl } from "../api";
+import { fetchProducts, deleteProduct, getImageUrl } from "../api";
 
 const Getproducts = () => {
   const [loading, setLoading] = useState(false);
@@ -11,8 +11,25 @@ const Getproducts = () => {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [visibleCount, setVisibleCount] = useState(8);
+  const [deletingId, setDeletingId] = useState(null);
 
   const navigate = useNavigate();
+
+  const handleDelete = async (product) => {
+    if (!window.confirm(`Remove "${product.product_name}" from the catalog?`)) {
+      return;
+    }
+    setDeletingId(product.id);
+    setError("");
+    try {
+      await deleteProduct(product.id);
+      setProducts((prev) => prev.filter((item) => item.id !== product.id));
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || "Failed to remove product");
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const loadProducts = async () => {
     setLoading(true);
@@ -51,7 +68,7 @@ const Getproducts = () => {
       <Carousel />
 
       <div className="container py-4">
-        <section className="my-3">
+        <section id="products-catalog" className="my-3">
           <div className="text-center mb-4">
             <span className="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill fs-6 mb-2">
               🌿 Farm Fresh & Organic
@@ -188,14 +205,24 @@ const Getproducts = () => {
                             Ksh {singleproduct.product_cost}
                           </div>
                         </div>
-                        <button
-                          className="btn btn-success px-3 fw-semibold shadow-sm"
-                          onClick={() =>
-                            navigate("/mpesapayment", { state: { singleproduct } })
-                          }
-                        >
-                          Buy Now 🛒
-                        </button>
+                        <div className="d-flex gap-2">
+                          <button
+                            className="btn btn-outline-danger btn-sm"
+                            title="Remove product"
+                            disabled={deletingId === singleproduct.id}
+                            onClick={() => handleDelete(singleproduct)}
+                          >
+                            {deletingId === singleproduct.id ? "..." : "🗑️"}
+                          </button>
+                          <button
+                            className="btn btn-success px-3 fw-semibold shadow-sm"
+                            onClick={() =>
+                              navigate("/mpesapayment", { state: { singleproduct } })
+                            }
+                          >
+                            Buy Now 🛒
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>

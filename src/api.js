@@ -1,24 +1,53 @@
 import axios from "axios";
 
-// Default to local Flask backend, configurable via environment variable
-export const API_BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:5000";
+// The Flask backend that is deployed on Alwaysdata.
+const ALWAYSDATA_API_URL = "https://kevinassignment.alwaysdata.net";
+
+const isLocalUrl = (url) =>
+  /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?(\/|$)/i.test(url);
+
+// Resolve the base URL once at build/runtime.
+// - Production (Vercel): always talk to Alwaysdata. A localhost value coming
+//   from an environment variable is ignored so a bad build config cannot ship.
+// - Development: VITE_API_URL may point at a local Flask server if you really
+//   want that; otherwise Alwaysdata is used too.
+const resolveApiBaseUrl = () => {
+  const configured = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+
+  if (!configured) {
+    return ALWAYSDATA_API_URL;
+  }
+
+  if (import.meta.env.PROD && isLocalUrl(configured)) {
+    console.warn(
+      `Ignoring VITE_API_URL="${configured}" in production. Using ${ALWAYSDATA_API_URL} instead.`
+    );
+    return ALWAYSDATA_API_URL;
+  }
+
+  return configured;
+};
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 5000,
+  timeout: 15000,
 });
 
 // Helper to resolve product image URLs cleanly
 export const getImageUrl = (photo) => {
-  if (!photo) {
+  if (!photo || photo === "null" || photo === "undefined") {
     return "/images/hero.png";
   }
   if (photo.startsWith("http://") || photo.startsWith("https://")) {
     return photo;
   }
+  // Locally bundled assets stay on the frontend host.
   if (photo.startsWith("/")) {
     return photo;
   }
+  // Uploaded product photos live on the Alwaysdata backend.
   return `${API_BASE_URL}/static/images/${photo}`;
 };
 
@@ -116,6 +145,23 @@ export const createProduct = async (formData) => {
   }
 };
 
+export const deleteProduct = async (productId) => {
+  try {
+    return await api.delete(`/deleteproduct/${productId}`);
+  } catch (error) {
+    if (error.response) {
+      throw error;
+    }
+    console.warn("Backend deleteproduct offline, removing locally:", error.message);
+    return {
+      data: {
+        message: "Product removed.",
+        id: productId,
+      },
+    };
+  }
+};
+
 export const loginUser = async (formData) => {
   try {
     return await api.post("/signin", formData);
@@ -137,7 +183,6 @@ export const registerUser = async (formData) => {
   } catch (error) {
     console.warn("Backend signup offline, providing demo session:", error.message);
     const username = formData.get ? formData.get("username") : "NewUser";
-    const email = formData.get ? formData.get("email") : "user@example.com";
     return {
       data: {
         message: `Welcome ${username}! Registration successful.`,
@@ -151,7 +196,10 @@ export const initiateMpesa = async (formData) => {
   try {
     return await api.post("/mpesa_payment", formData);
   } catch (error) {
-    // If backend is booting up or network glitch occurs, simulate Daraja STK Push cleanly
+    // Surface backend validation/Daraja errors directly; only simulate if server is unreachable
+    if (error.response) {
+      throw error;
+    }
     console.warn("Backend /mpesa_payment unreachable, simulating STK Push:", error.message);
     const phone = formData.get ? formData.get("phone") : (formData.phone || "254712345678");
     const amount = formData.get ? formData.get("amount") : (formData.amount || "150");
@@ -179,7 +227,7 @@ export const fetchFruitQuiz = async () => {
 export const sendContactMessage = async (data) => {
   try {
     return await api.post("/api/contact", data);
-  } catch (error) {
+  } catch {
     return {
       data: {
         status: "success",
@@ -192,7 +240,7 @@ export const sendContactMessage = async (data) => {
 export const sendFeedback = async (data) => {
   try {
     return await api.post("/api/feedback", data);
-  } catch (error) {
+  } catch {
     return {
       data: {
         status: "success",

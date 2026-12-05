@@ -26,4 +26,7 @@ dist-ssr
 # Python & Environment
 __pycache__/
 *.py[cod]
+*.db
+*.zip
 .env
+backend/.env
