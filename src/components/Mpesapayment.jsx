@@ -104,12 +104,7 @@ const Mpesapayment = () => {
               {success && (
                 <div className="alert alert-success text-center" role="alert">
                   <h5>✅ Payment Prompt Sent!</h5>
-                  <p className="mb-1">{success}</p>
-                  {transactionId && (
-                    <small className="text-muted d-block">
-                      Reference: <strong>{transactionId}</strong>
-                    </small>
-                  )}
+                  <p className="mb-0">{success}</p>
                 </div>
               )}
               {error && (
